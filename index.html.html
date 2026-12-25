@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Esma &amp; Furkan ❤️</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Poppins & Dancing Script -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Poppins', 'sans-serif'],
+            script: ['Dancing Script', 'cursive'],
+          },
+          colors: {
+            burgundy: {
+              950: '#16070d',
+              900: '#240b16',
+              800: '#3b1123',
+            },
+            softpink: {
+              300: '#fbcfe8',
+              400: '#f472b6',
+              500: '#ec4899',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(236, 72, 153, 0.24), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(190, 24, 93, 0.28), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(244, 114, 182, 0.16), transparent 45%),
+        linear-gradient(145deg, #12060c 0%, #240b16 48%, #16070d 100%);
+      background-attachment: fixed;
+      color: #fdf2f8;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Glassmorphism card */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(251, 207, 232, 0.18);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    /* Subtle glowing pulse for header badge */
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 0 14px rgba(244, 114, 182, 0.35); }
+      50% { box-shadow: 0 0 26px rgba(244, 114, 182, 0.65); }
+    }
+    .glow-badge {
+      animation: glowPulse 2.8s ease-in-out infinite;
+    }
+
+    /* Shake animation for wrong password / wrong answer */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-8px); }
+      36% { transform: translateX(8px); }
+      54% { transform: translateX(-6px); }
+      72% { transform: translateX(6px); }
+      90% { transform: translateX(-3px); }
+    }
+    .animate-shake {
+      animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    /* Smooth screen transition */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(16px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .screen-enter {
+      animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Floating ambient hearts in background */
+    @keyframes floatUp {
+      0% { transform: translateY(105vh) rotate(0deg) scale(0.8); opacity: 0; }
+      15% { opacity: 0.35; }
+      85% { opacity: 0.28; }
+      100% { transform: translateY(-10vh) rotate(25deg) scale(1.1); opacity: 0; }
+    }
+    .bg-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatUp linear infinite;
+      user-select: none;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #16070d; }
+    ::-webkit-scrollbar-thumb { background: rgba(244, 114, 182, 0.35); border-radius: 999px; }
+
+    /* Option buttons */
+    .option-btn {
+      transition: all 0.22s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: rgba(244, 114, 182, 0.14);
+      border-color: rgba(244, 114, 182, 0.55);
+    }
+    .option-btn.correct {
+      background: rgba(16, 185, 129, 0.22) !important;
+      border-color: rgba(52, 211, 153, 0.9) !important;
+      color: #ecfdf5 !important;
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.3);
+    }
+    .option-btn.wrong {
+      background: rgba(244, 63, 94, 0.22) !important;
+      border-color: rgba(251, 113, 133, 0.9) !important;
+      color: #fff1f2 !important;
+      animation: shake 0.38s ease;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 sm:p-6 relative">
+
+  <!-- Ambient Floating Hearts -->
+  <div id="ambientHearts" class="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true"></div>
+
+  <!-- Confetti & Hearts Celebration Canvas -->
+  <canvas id="confettiCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-50" aria-hidden="true"></canvas>
+
+  <!-- Main Container -->
+  <main class="relative z-10 w-full max-w-lg mx-auto">
+
+    <!-- 1. PASSWORD GATE SCREEN -->
+    <section id="lockScreen" class="glass-card rounded-3xl p-6 sm:p-9 text-center screen-enter">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-500/15 border border-pink-300/30 text-pink-200 text-xs font-medium tracking-wide mb-5 glow-badge">
+        <span>✨</span>
+        <span>Sadece İkimize Özel</span>
+        <span>✨</span>
+      </div>
+
+      <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-pink-500/30 to-rose-700/30 border border-pink-200/25 flex items-center justify-center text-3xl sm:text-4xl shadow-lg">
+        🔒
+      </div>
+
+      <h1 class="font-script text-4xl sm:text-5xl font-bold bg-gradient-to-r from-pink-100 via-pink-300 to-rose-200 bg-clip-text text-transparent mb-2">
+        Esma &amp; Furkan
+      </h1>
+      <p class="text-pink-100/75 text-sm sm:text-base mb-6 leading-relaxed">
+        Bu küçük dünyaya girebilmek için şifreyi bilmelisin 💖
+      </p>
+
+      <form id="lockForm" class="space-y-3.5" autocomplete="off">
+        <div>
+          <input
+            type="text"
+            id="passwordInput"
+            placeholder="Şifreyi yaz..."
+            aria-label="Tanışma tarihimiz"
+            class="w-full px-4 py-3.5 rounded-2xl bg-burgundy-950/70 border border-pink-200/25 text-center text-pink-50 placeholder-pink-200/40 text-base focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-400/30 transition"
+            required
+          />
+          <p class="text-[11px] sm:text-xs text-pink-200/60 mt-2">
+            İpucu: Tanışma tarihimiz (Örn: <span class="text-pink-200/90 font-medium">08.06.2026</span> veya <span class="text-pink-200/90 font-medium">8 haziran 2026</span>)
+          </p>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3.5 px-6 rounded-2xl font-semibold text-white bg-gradient-to-r from-pink-500 via-rose-500 to-pink-600 hover:from-pink-400 hover:to-rose-500 active:scale-[0.99] shadow-lg shadow-pink-600/30 transition cursor-pointer"
+        >
+          Giriş Yap 💌
+        </button>
+      </form>
+
+      <p id="lockError" class="min-h-[24px] mt-3 text-sm font-medium text-rose-300 opacity-0 transition-opacity duration-300" role="alert"></p>
+
+      <div class="mt-5 pt-4 border-t border-pink-200/10 flex items-center justify-center gap-3 text-xs text-pink-200/65">
+        <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10">🦅 Esma • BJK</span>
+        <span class="px-2.5 py-1 rounded-full bg-white/5 border border-amber-300/20 text-amber-200/90">💛💙 Furkan • FB</span>
+      </div>
+    </section>
+
+    <!-- 2. MAIN APP (HEADER + COUNTER + QUIZ / RESULT) -->
+    <div id="mainApp" class="hidden space-y-4">
+
+      <!-- Header & Live Relationship Counter -->
+      <header class="glass-card rounded-3xl px-5 py-4 text-center">
+        <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-gradient-to-r from-pink-500/20 to-rose-500/20 border border-pink-300/35 glow-badge mb-2">
+          <span class="font-script text-xl sm:text-2xl font-bold text-pink-100">Esma ❤️ Furkan</span>
+        </div>
+        <p id="liveCounter" class="text-xs sm:text-sm text-pink-100/85 font-medium tracking-wide">
+          4 Aralık 2026'dan beri birlikte...
+        </p>
+      </header>
+
+      <!-- Quiz Screen -->
+      <section id="quizScreen" class="glass-card rounded-3xl p-5 sm:p-8 screen-enter">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-medium text-pink-200/80 mb-2.5">
+          <span id="questionProgressText">Soru 1 / 10</span>
+          <span id="scoreBadge" class="px-3 py-1 rounded-full bg-pink-500/15 border border-pink-300/30 text-pink-200">
+            Skor: 0
+          </span>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden mb-6">
+          <div id="progressBar" class="h-full w-0 rounded-full bg-gradient-to-r from-pink-400 via-rose-400 to-amber-300 transition-all duration-500 ease-out"></div>
+        </div>
+
+        <!-- Question -->
+        <h2 id="questionText" class="text-lg sm:text-xl font-bold text-white leading-snug mb-5"></h2>
+
+        <!-- Options -->
+        <div id="optionsContainer" class="grid gap-3"></div>
+
+        <!-- Instant Feedback -->
+        <div id="feedbackBox" class="hidden mt-5 p-3.5 rounded-2xl text-sm leading-relaxed border transition-all duration-300"></div>
+
+        <!-- Next Button -->
+        <div id="nextBtnWrap" class="hidden mt-4">
+          <button
+            type="button"
+            id="nextBtn"
+            class="w-full py-3.5 px-6 rounded-2xl font-semibold text-white bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 active:scale-[0.99] shadow-lg shadow-pink-600/25 transition cursor-pointer"
+          >
+            Sonraki Soru →
+          </button>
+        </div>
+      </section>
+
+      <!-- Final Result Screen -->
+      <section id="resultScreen" class="hidden glass-card rounded-3xl p-6 sm:p-9 text-center screen-enter">
+        <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-pink-500/15 border border-pink-300/30 text-pink-200 text-xs font-medium mb-4">
+          🎉 Quiz Tamamlandı
+        </div>
+
+        <div class="w-28 h-28 sm:w-32 sm:h-32 mx-auto mb-5 rounded-full bg-gradient-to-br from-pink-500/30 to-rose-600/30 border-2 border-pink-300/50 flex flex-col items-center justify-center shadow-xl shadow-pink-600/20">
+          <span id="finalScoreText" class="text-3xl sm:text-4xl font-extrabold text-white leading-none">10/10</span>
+          <span class="text-xs text-pink-200 mt-1 font-medium">Doğru Cevap</span>
+        </div>
+
+        <h2 id="resultTitle" class="font-script text-4xl sm:text-5xl font-bold text-pink-200 mb-2">
+          Harikasın!
+        </h2>
+        <p id="resultMessage" class="text-sm sm:text-base text-pink-100/85 leading-relaxed mb-6"></p>
+
+        <!-- Key Dates Side-by-Side -->
+        <div class="grid grid-cols-2 gap-3 mb-6">
+          <div class="rounded-2xl bg-white/5 border border-pink-200/15 p-3.5">
+            <div class="text-[11px] uppercase tracking-wider text-pink-300/75 font-semibold mb-1">Tanışma</div>
+            <div class="text-sm sm:text-base font-bold text-white">8 Haziran 2026</div>
+            <div class="text-xs text-pink-200/65 mt-0.5">Her şeyin başlangıcı ✨</div>
+          </div>
+          <div class="rounded-2xl bg-pink-500/10 border border-pink-300/30 p-3.5">
+            <div class="text-[11px] uppercase tracking-wider text-pink-200 font-semibold mb-1">Sevgili Olma</div>
+            <div class="text-sm sm:text-base font-bold text-white">4 Aralık 2026</div>
+            <div class="text-xs text-pink-200/80 mt-0.5">Resmi olarak biz 💖</div>
+          </div>
+        </div>
+
+        <div class="text-xs text-pink-200/65 mb-5">
+          47 &amp; 11 • Sonsuza kadar...
+        </div>
+
+        <button
+          type="button"
+          id="restartBtn"
+          class="w-full py-3.5 px-6 rounded-2xl font-semibold text-white bg-gradient-to-r from-pink-500 via-rose-500 to-pink-600 hover:from-pink-400 hover:to-rose-500 active:scale-[0.99] shadow-lg shadow-pink-600/30 transition cursor-pointer"
+        >
+          Tekrar Oyna ↻
+        </button>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    /* ============================================
+       1) Ambient Background Floating Hearts
+    ============================================= */
+    (function initAmbientHearts() {
+      const container = document.getElementById('ambientHearts');
+      const emojis = ['❤️', '💖', '💕', '✨', '🌸'];
+      const count = 16;
+
+      for (let i = 0; i < count; i++) {
+        const span = document.createElement('span');
+        span.className = 'bg-heart';
+        span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        span.style.left = Math.random() * 100 + '%';
+        span.style.fontSize = (Math.random() * 14 + 12) + 'px';
+        span.style.animationDuration = (Math.random() * 10 + 12) + 's';
+        span.style.animationDelay = (Math.random() * 10) + 's';
+        container.appendChild(span);
+      }
+    })();
+
+    /* ============================================
+       2) Confetti & Hearts Canvas Animation
+    ============================================= */
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let rafId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function burstParticles(count = 70, heartsOnly = false) {
+      const colors = ['#f472b6', '#ec4899', '#fbcfe8', '#fda4af', '#fde68a', '#34d399', '#ffffff'];
+      const emojis = heartsOnly ? ['💖', '❤️', '💕', '💗'] : ['💖', '✨', '🎉', '💕', '❤️'];
+
+      for (let i = 0; i < count; i++) {
+        const isEmoji = heartsOnly ? true : Math.random() < 0.32;
+        particles.push({
+          x: window.innerWidth * (0.15 + Math.random() * 0.7),
+          y: window.innerHeight * 0.38 + (Math.random() - 0.5) * 90,
+          vx: (Math.random() - 0.5) * 11,
+          vy: -(Math.random() * 9 + 4),
+          gravity: 0.22 + Math.random() * 0.1,
+          size: isEmoji ? 16 + Math.random() * 10 : 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.22,
+          life: 1,
+          decay: 0.007 + Math.random() * 0.007,
+          emoji: isEmoji ? emojis[Math.floor(Math.random() * emojis.length)] : null
+        });
+      }
+
+      if (!rafId) animateParticles();
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.rotation += p.vRot;
+        p.life -= p.decay;
+
+        if (p.life <= 0 || p.y > canvas.height + 40) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+
+        if (p.emoji) {
+          ctx.font = `${p.size}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(p.emoji, 0, 0);
+        } else {
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+        }
+        ctx.restore();
+      }
+
+      if (particles.length > 0) {
+        rafId = requestAnimationFrame(animateParticles);
+      } else {
+        rafId = null;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    /* ============================================
+       3) Live Relationship Counter (Dec 4, 2026)
+    ============================================= */
+    function updateLiveCounter() {
+      const counterEl = document.getElementById('liveCounter');
+      // Use local midnight to calculate exact calendar days cleanly
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const anniversary = new Date(2026, 11, 4); // Month is 0-indexed -> 11 = December
+
+      const diffMs = today.getTime() - anniversary.getTime();
+      const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+      if (diffDays >= 0) {
+        counterEl.innerHTML = `4 Aralık 2026'dan beri birlikte <span class="text-pink-300 font-bold">${diffDays}</span> gündür... 💖`;
+      } else {
+        counterEl.innerHTML = `4 Aralık 2026'ya <span class="text-pink-300 font-bold">${Math.abs(diffDays)}</span> gün kaldı... 💖`;
+      }
+    }
+    updateLiveCounter();
+
+    /* ============================================
+       4) Password Gate Logic
+    ============================================= */
+    const lockScreen = document.getElementById('lockScreen');
+    const mainApp = document.getElementById('mainApp');
+    const lockForm = document.getElementById('lockForm');
+    const passwordInput = document.getElementById('passwordInput');
+    const lockError = document.getElementById('lockError');
+
+    const validPasswords = new Set([
+      '08.06.2026',
+      '8.06.2026',
+      '8.6.2026',
+      '08/06/2026',
+      '08062026',
+      '8 haziran 2026',
+      '08 haziran 2026',
+      '8 haziran',
+      '08 haziran'
+    ]);
+
+    function normalizeTurkish(str) {
+      return str.trim().toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ');
+    }
+
+    lockForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entered = normalizeTurkish(passwordInput.value);
+
+      if (validPasswords.has(entered)) {
+        lockError.classList.remove('opacity-100');
+        lockError.classList.add('opacity-0');
+        burstParticles(65, true);
+
+        setTimeout(() => {
+          lockScreen.classList.add('hidden');
+          mainApp.classList.remove('hidden');
+          startQuiz();
+        }, 420);
+      } else {
+        lockError.textContent = 'Olmadı güzelim, tekrar dene 😉';
+        lockError.classList.remove('opacity-0');
+        lockError.classList.add('opacity-100');
+        lockScreen.classList.remove('animate-shake');
+        void lockScreen.offsetWidth; // trigger reflow
+        lockScreen.classList.add('animate-shake');
+        passwordInput.focus();
+      }
+    });
+
+    /* ============================================
+       5) Quiz Data (10 Questions)
+    ============================================= */
+    const baseQuestions = [
+      {
+        q: "En önemli tarih: Resmi olarak sevgili olduğumuz gün hangisi?",
+        options: ["4 Aralık 2026", "8 Haziran 2026", "11 Kasım 2026", "4 Kasım 2026"],
+        answer: "4 Aralık 2026",
+        goodReaction: "Evet! En güzel günümüz, 4 Aralık 2026 💖",
+        badReaction: "Yaklaştın ama asıl tarih 4 Aralık 2026'ydı!"
+      },
+      {
+        q: "İlk başlarda en çok konuştuğumuz ikili (Tokio Hotel üyeleri) kimlerdi?",
+        options: ["Tom ve Bill Kaulitz", "Georg ve Gustav", "Mark ve Travis", "Sam ve Dean"],
+        answer: "Tom ve Bill Kaulitz",
+        goodReaction: "Tabii ki Tom ve Bill! Efsane muhabbetler ✨",
+        badReaction: "Doğrusu Tom ve Bill Kaulitz olacaktı!"
+      },
+      {
+        q: "Esma'nın Seventeen grubundaki biası kim?",
+        options: ["Jeonghan", "Mingyu", "S.Coups", "Hoshi"],
+        answer: "Jeonghan",
+        goodReaction: "Jeonghan! Bunu kaçırman imkansızdı 😇💕",
+        badReaction: "Doğru cevap Jeonghan!"
+      },
+      {
+        q: "Esma'nın en sevdiği çikolata türü hangisi?",
+        options: ["Çikolata bar / dolgulu barlar", "Sade bitter", "Naneli çikolata", "Kuru üzümlü çikolata"],
+        answer: "Çikolata bar / dolgulu barlar",
+        goodReaction: "Çikolata bar / dolgulu barlar! En tatlısı 🍫",
+        badReaction: "Esma'nın favorisi çikolata bar / dolgulu barlar!"
+      },
+      {
+        q: "Furkan'ın en sevdiği sayı hangisi?",
+        options: ["11", "7", "10", "47"],
+        answer: "11",
+        goodReaction: "Doğru! 11 her zaman Furkan'ın uğurlu sayısı 💛💙",
+        badReaction: "Doğru cevap 11 olacaktı!"
+      },
+      {
+        q: "Esma'nın en sevdiği sayı olan 47'nin gerçek anlamı ne?",
+        options: ["BLACKPINK (4) ve BTS (7) üye sayıları", "Doğum günü ve ayı", "Mardin plaka kodu", "Forma numarası"],
+        answer: "BLACKPINK (4) ve BTS (7) üye sayıları",
+        goodReaction: "BLACKPINK (4) ve BTS (7)! Detaylar bizden sorulur 🖤🩷💜",
+        badReaction: "Anlamı BLACKPINK (4) ve BTS (7) üye sayıları!"
+      },
+      {
+        q: "Esma ve Furkan'ın tuttukları takımlar sırasıyla hangileri?",
+        options: ["Beşiktaş - Fenerbahçe", "Fenerbahçe - Beşiktaş", "Galatasaray - Fenerbahçe", "Beşiktaş - Galatasaray"],
+        answer: "Beşiktaş - Fenerbahçe",
+        goodReaction: "Kartal ve Kanarya'nın en güzel derbisi 🦅💛💙",
+        badReaction: "Doğru sıralama: Beşiktaş - Fenerbahçe!"
+      },
+      {
+        q: "İlk defa nerede sarıldık?",
+        options: ["Esma'nın Almanca hocasının evinin önü 😅", "Edebiyat hocasının evinin önü", "İngilizce hocasının evinin önü", "Türkçe hocasının evinin önü"],
+        answer: "Esma'nın Almanca hocasının evinin önü 😅",
+        goodReaction: "Unutulmaz Almanca hocasının evinin önü! 😅❤️",
+        badReaction: "Cevap Esma'nın Almanca hocasının evinin önüydü 😅"
+      },
+      {
+        q: "Furkan'ın Esma'ya ettiği ilk iltifat/söz neydi?",
+        options: ["Seviyorum seni", "Gözlerin çok güzel", "Çok tatlısın", "İyi ki varsın"],
+        answer: "Seviyorum seni",
+        goodReaction: "En net, en güzel, en gerçek söz: Seviyorum seni 💖",
+        badReaction: "İlk sözü 'Seviyorum seni' idi!"
+      },
+      {
+        q: "Her şeyin başladığı gün, yani tanışma tarihimiz ne?",
+        options: ["8 Haziran 2026", "4 Aralık 2026", "14 Şubat 2026", "19 Mayıs 2026"],
+        answer: "8 Haziran 2026",
+        goodReaction: "8 Haziran 2026! Hikayemizin başladığı o güzel gün ✨",
+        badReaction: "Tanışma tarihimiz 8 Haziran 2026!"
+      }
+    ];
+
+    /* Fisher-Yates shuffle */
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* ============================================
+       6) Quiz Controller
+    ============================================= */
+    const quizScreen = document.getElementById('quizScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const questionProgressText = document.getElementById('questionProgressText');
+    const scoreBadge = document.getElementById('scoreBadge');
+    const progressBar = document.getElementById('progressBar');
+    const questionText = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const nextBtnWrap = document.getElementById('nextBtnWrap');
+    const nextBtn = document.getElementById('nextBtn');
+    const restartBtn = document.getElementById('restartBtn');
+
+    let shuffledQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let hasAnswered = false;
+
+    function startQuiz() {
+      shuffledQuestions = shuffleArray(baseQuestions);
+      currentIndex = 0;
+      score = 0;
+      hasAnswered = false;
+
+      resultScreen.classList.add('hidden');
+      quizScreen.classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      hasAnswered = false;
+      const item = shuffledQuestions[currentIndex];
+      const total = shuffledQuestions.length;
+
+      questionProgressText.textContent = `Soru ${currentIndex + 1} / ${total}`;
+      scoreBadge.textContent = `Skor: ${score}`;
+      progressBar.style.width = `${((currentIndex + 1) / total) * 100}%`;
+      questionText.textContent = item.q;
+
+      feedbackBox.classList.add('hidden');
+      feedbackBox.textContent = '';
+      nextBtnWrap.classList.add('hidden');
+      nextBtn.textContent = currentIndex === total - 1 ? 'Sonucu Gör ✨' : 'Sonraki Soru →';
+
+      optionsContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      const shuffledOptions = shuffleArray(item.options);
+
+      shuffledOptions.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn w-full text-left px-4 py-3.5 rounded-2xl bg-white/5 border border-pink-200/15 text-pink-50 text-sm sm:text-base font-medium flex items-center gap-3 cursor-pointer';
+        btn.innerHTML = `
+          <span class="flex-shrink-0 w-7 h-7 rounded-xl bg-pink-500/20 text-pink-200 text-xs font-bold flex items-center justify-center">${letters[idx]}</span>
+          <span>${optText}</span>
+        `;
+        btn.addEventListener('click', () => handleAnswer(optText, btn, item));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(selectedText, selectedBtn, item) {
+      if (hasAnswered) return;
+      hasAnswered = true;
+
+      const allButtons = Array.from(optionsContainer.querySelectorAll('button'));
+      allButtons.forEach((b) => { b.disabled = true; });
+
+      const isCorrect = selectedText === item.answer;
+
+      if (isCorrect) {
+        score++;
+        scoreBadge.textContent = `Skor: ${score}`;
+        selectedBtn.classList.add('correct');
+        feedbackBox.className = 'mt-5 p-3.5 rounded-2xl text-sm leading-relaxed border border-emerald-400/40 bg-emerald-500/15 text-emerald-100';
+        feedbackBox.textContent = item.goodReaction;
+        burstParticles(35, true);
+      } else {
+        selectedBtn.classList.add('wrong');
+        allButtons.forEach((b) => {
+          if (b.querySelector('span:last-child').textContent === item.answer) {
+            b.classList.add('correct');
+          }
+        });
+        feedbackBox.className = 'mt-5 p-3.5 rounded-2xl text-sm leading-relaxed border border-rose-400/40 bg-rose-500/15 text-rose-100';
+        feedbackBox.textContent = item.badReaction;
+      }
+
+      feedbackBox.classList.remove('hidden');
+      nextBtnWrap.classList.remove('hidden');
+    }
+
+    nextBtn.addEventListener('click', () => {
+      if (currentIndex < shuffledQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+
+    function showResults() {
+      quizScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+
+      const total = shuffledQuestions.length;
+      document.getElementById('finalScoreText').textContent = `${score}/${total}`;
+
+      const resultTitle = document.getElementById('resultTitle');
+      const resultMessage = document.getElementById('resultMessage');
+
+      if (score === total) {
+        resultTitle.textContent = 'Kusursuz! Tam Puan! 💖';
+        resultMessage.textContent = 'Bizim hikayemizin her bir detayını ezbere biliyorsun! İyi ki varsın Esma, seni çok seviyorum.';
+        burstParticles(110, false);
+        setTimeout(() => burstParticles(70, true), 450);
+      } else if (score >= 8) {
+        resultTitle.textContent = 'Harikasın Güzelim! ✨';
+        resultMessage.textContent = 'Neredeyse hepsini bildin! Birlikte daha nice güzel anılar ve tarihler biriktireceğiz.';
+        burstParticles(85, false);
+      } else if (score >= 5) {
+        resultTitle.textContent = 'Fena Değil 😅';
+        resultMessage.textContent = 'Birkaç detayı tazelememiz gerekiyor, ama en önemli şeyi biliyorsun: Seni seviyorum!';
+        burstParticles(50, true);
+      } else {
+        resultTitle.textContent = 'Tekrar Dene Bakalım 🤭';
+        resultMessage.textContent = 'Bugün biraz heyecanlandın galiba! Bir tur daha oynayıp tam puan yapmaya ne dersin?';
+        burstParticles(35, true);
+      }
+    }
+
+    restartBtn.addEventListener('click', () => {
+      startQuiz();
+    });
+  </script>
+</body>
+</html>
