@@ -53,7 +53,7 @@
     .shake { animation: shake 0.38s ease; }
 
     @keyframes popIn {
-      0% { transform: scale(0.9); opacity: 0; }
+      0% { transform: scale(0.88); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
     .pop-in { animation: popIn 0.55s ease forwards; }
@@ -126,6 +126,20 @@
           Devam Et
         </button>
       </div>
+    </div>
+
+    <!-- ÖLÇÜLEMEZ ARA EKRANI -->
+    <div id="immeasurableBox" class="hidden text-center space-y-7 py-8 pop-in">
+      <div class="text-5xl float-slow">♾️💖</div>
+      <h2 class="script-font text-5xl sm:text-7xl text-pink-200 leading-tight drop-shadow">
+        Furkan'ın Esma'ya olan sevgisi ölçülemez
+      </h2>
+      <button
+        id="seeResultBtn"
+        class="px-7 py-3.5 rounded-2xl bg-pink-500 hover:bg-pink-400 text-white font-semibold text-base transition cursor-pointer shadow-lg"
+      >
+        Sonucu Gör
+      </button>
     </div>
 
     <!-- SONUÇ EKRANI -->
@@ -232,10 +246,13 @@
     const gateError = document.getElementById("gateError");
     const appScreen = document.getElementById("appScreen");
     const particles = document.getElementById("particles");
+    const immeasurableBox = document.getElementById("immeasurableBox");
+    const resultBox = document.getElementById("resultBox");
 
     let current = 0;
     let score = 0;
     let answered = false;
+    let loveAttempts = 0;
 
     function spawnParticle(char, color) {
       const el = document.createElement("div");
@@ -289,6 +306,7 @@
 
     function renderQuestion() {
       answered = false;
+      loveAttempts = 0;
       document.getElementById("feedbackText").textContent = "";
       document.getElementById("nextBtn").classList.add("hidden");
       document.getElementById("progressText").textContent = `Soru ${current + 1} / ${questions.length}`;
@@ -309,32 +327,45 @@
     }
 
     function selectOption(idx, btn) {
-      if (answered) return;
-      answered = true;
       const item = questions[current];
       const buttons = [...document.querySelectorAll("#optionsBox button")];
       const feedback = document.getElementById("feedbackText");
 
       if (item.specialLove) {
-        buttons.forEach((b) => (b.disabled = true));
+        loveAttempts++;
+        btn.classList.remove("shake");
+        void btn.offsetWidth;
         btn.classList.add("bg-rose-600/45", "border-rose-300", "shake");
         appScreen.classList.remove("shake");
         void appScreen.offsetWidth;
         appScreen.classList.add("shake");
-        feedback.textContent = "Furkan'ın Esma'ya olan sevgisi tarif edilemez ❤️";
-      } else {
-        buttons.forEach((b, i) => {
-          b.disabled = true;
-          if (i === item.a) b.classList.add("bg-emerald-500/35", "border-emerald-300");
-        });
+        feedback.textContent = `Yanlış (${loveAttempts} / 3) — Furkan'ın Esma'ya olan sevgisi tarif edilemez`;
+        document.getElementById("nextBtn").classList.add("hidden");
 
-        if (idx === item.a) {
-          score++;
-          feedback.textContent = "Doğru! ✨";
-        } else {
-          btn.classList.add("bg-rose-600/40", "border-rose-300", "shake");
-          feedback.textContent = `Yanlış — doğru cevap: ${item.opts[item.a]}`;
+        if (loveAttempts >= 3) {
+          buttons.forEach((b) => (b.disabled = true));
+          setTimeout(() => {
+            document.getElementById("quizBox").classList.add("hidden");
+            immeasurableBox.classList.remove("hidden");
+          }, 450);
         }
+        return;
+      }
+
+      if (answered) return;
+      answered = true;
+
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.a) b.classList.add("bg-emerald-500/35", "border-emerald-300");
+      });
+
+      if (idx === item.a) {
+        score++;
+        feedback.textContent = "Doğru! ✨";
+      } else {
+        btn.classList.add("bg-rose-600/40", "border-rose-300", "shake");
+        feedback.textContent = `Yanlış — doğru cevap: ${item.opts[item.a]}`;
       }
 
       const nextBtn = document.getElementById("nextBtn");
@@ -351,9 +382,13 @@
       }
     });
 
+    document.getElementById("seeResultBtn").addEventListener("click", () => {
+      immeasurableBox.classList.add("hidden");
+      showResult();
+    });
+
     function showResult() {
       document.getElementById("quizBox").classList.add("hidden");
-      const resultBox = document.getElementById("resultBox");
       resultBox.classList.remove("hidden");
       document.getElementById("scoreText").textContent = `Doğru sayısı: ${score} / ${questions.length - 1}`;
       for (let i = 0; i < 32; i++) {
@@ -364,7 +399,9 @@
     document.getElementById("restartBtn").addEventListener("click", () => {
       current = 0;
       score = 0;
-      document.getElementById("resultBox").classList.add("hidden");
+      loveAttempts = 0;
+      resultBox.classList.add("hidden");
+      immeasurableBox.classList.add("hidden");
       document.getElementById("quizBox").classList.remove("hidden");
       renderQuestion();
     });
