@@ -12,21 +12,15 @@
       --bg-2: #0c1f2e;
       --card-bg: rgba(14, 34, 49, 0.78);
       --border: rgba(165, 228, 255, 0.22);
-      --accent: #7dd3fc;
-      --accent-2: #38bdf8;
       --text: #e2f1f8;
-      --muted: #8fb3c7;
     }
 
     body.unlocked {
       --bg-1: #2a0918;
       --bg-2: #53132d;
-      --card-bg: rgba(48, 12, 29, 0.72);
-      --border: rgba(255, 182, 213, 0.35);
-      --accent: #ff7eb6;
-      --accent-2: #ff4d94;
+      --card-bg: rgba(48, 12, 29, 0.74);
+      --border: rgba(255, 182, 213, 0.38);
       --text: #fff5f8;
-      --muted: #f5bfd4;
     }
 
     body {
@@ -56,18 +50,30 @@
       60% { transform: translateX(-6px); }
       80% { transform: translateX(6px); }
     }
-    .shake { animation: shake 0.35s ease; }
+    .shake { animation: shake 0.38s ease; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in { animation: popIn 0.55s ease forwards; }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow { animation: floatSlow 2.8s ease-in-out infinite; }
 
     .particle {
       position: fixed;
-      top: -24px;
+      top: -28px;
       pointer-events: none;
       z-index: 5;
       animation: fall linear forwards;
     }
     @keyframes fall {
       to {
-        transform: translateY(110vh) rotate(360deg);
+        transform: translateY(112vh) rotate(360deg);
         opacity: 0;
       }
     }
@@ -104,14 +110,14 @@
         <p id="counterText" class="text-xs text-pink-200/80 mt-0.5"></p>
       </div>
       <div id="progressText" class="text-xs px-3 py-1.5 rounded-full bg-pink-500/20 border border-pink-300/30 text-pink-100">
-        Soru 1 / 10
+        Soru 1 / 13
       </div>
     </div>
 
     <div id="quizBox">
       <h2 id="questionText" class="text-lg sm:text-xl font-semibold mb-5 leading-snug"></h2>
       <div id="optionsBox" class="space-y-3"></div>
-      <p id="feedbackText" class="text-sm mt-4 min-h-[22px] text-pink-200"></p>
+      <p id="feedbackText" class="text-sm mt-4 min-h-[24px] text-pink-100 font-medium"></p>
       <div class="mt-6 flex justify-end">
         <button
           id="nextBtn"
@@ -122,10 +128,13 @@
       </div>
     </div>
 
-    <div id="resultBox" class="hidden text-center space-y-5 py-4">
-      <div class="script-font text-4xl text-pink-300">Tamamlandı</div>
-      <p id="scoreText" class="text-2xl font-bold"></p>
-      <p id="commentText" class="text-sm text-pink-100/90"></p>
+    <!-- SONUÇ EKRANI -->
+    <div id="resultBox" class="hidden text-center space-y-5 py-4 pop-in">
+      <div class="text-4xl float-slow">💖✨🌸</div>
+      <div class="script-font text-4xl sm:text-5xl text-pink-200 leading-tight">
+        İyi ki varsın, seni seviyorum, iyi ki benimlesin ESMAM
+      </div>
+      <p id="scoreText" class="text-sm text-pink-100/85 bg-black/20 inline-block px-4 py-1.5 rounded-full border border-pink-300/20"></p>
       <div class="grid grid-cols-2 gap-3 text-xs bg-black/20 rounded-2xl p-4 border border-pink-300/20">
         <div>
           <div class="text-pink-200/70">İlk Gün</div>
@@ -156,7 +165,7 @@
       },
       {
         q: "İlk zamanlar en çok konuştuğumuz ikili kimdi?",
-        opts: ["Daft Punk", "Tom & Bill (Tokio Hotel)", "Twenty One Pilots", "Arctic Monkeys"],
+        opts: ["Daft Punk", "Tom ve Bill", "Twenty One Pilots", "Arctic Monkeys"],
         a: 1
       },
       {
@@ -165,9 +174,19 @@
         a: 2
       },
       {
-        q: "Esma'nın en sevdiği çikolata formu hangisi?",
-        opts: ["Klasik çikolata bar", "Bitter tablet", "Draje", "Gofret"],
+        q: "Esma'nın en sevdiği çikolata hangisi?",
+        opts: ["Çikolata bar", "Bitter tablet", "Draje", "Gofret"],
         a: 0
+      },
+      {
+        q: "Esma'nın en sevdiği renk hangisi?",
+        opts: ["Mavi", "Pembe", "Mor", "Siyah"],
+        a: 2
+      },
+      {
+        q: "Esma'nın saçının sol tarafındaki o tatlı detay hangisi?",
+        opts: ["Perçem", "Racoon tail", "Örgü", "Kızıl tutam"],
+        a: 1
       },
       {
         q: "Furkan'ın en sevdiği sayı kaç?",
@@ -176,7 +195,7 @@
       },
       {
         q: "Esma'nın 47 sayısının anlamı ne?",
-        opts: ["Doğum günü", "BLACKPINK 4 + BTS 7", "Forma numarası", "Şehir kodu"],
+        opts: ["Doğum günü", "BLACKPINK ve BTS", "Forma numarası", "Şehir kodu"],
         a: 1
       },
       {
@@ -190,7 +209,7 @@
         a: 2
       },
       {
-        q: "Furkan'ın Esma'ya ilk ettiği iltifat neydi?",
+        q: "Furkan'ın Esma'ya yüz yüze ettiği ilk iltifat hangisiydi?",
         opts: ["Günaydın", "Seviyorum seni", "Çok tatlısın", "Nasılsın"],
         a: 1
       },
@@ -198,6 +217,12 @@
         q: "Hikayemizin başlangıç tarihi hangisi?",
         opts: ["8 Haziran 2026", "4 Aralık 2026", "1 Haziran 2026", "8 Temmuz 2026"],
         a: 0
+      },
+      {
+        q: "Furkan Esma'yı ne kadar seviyor?",
+        opts: ["%20", "%50", "%75", "%1000"],
+        a: -1,
+        specialLove: true
       }
     ];
 
@@ -217,7 +242,7 @@
       el.className = "particle";
       el.textContent = char;
       el.style.left = Math.random() * 100 + "vw";
-      el.style.fontSize = (12 + Math.random() * 14) + "px";
+      el.style.fontSize = (13 + Math.random() * 15) + "px";
       el.style.color = color;
       el.style.animationDuration = (4 + Math.random() * 4) + "s";
       particles.appendChild(el);
@@ -232,8 +257,7 @@
 
     gateForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const val = passInput.value.trim();
-      if (val === PASS) {
+      if (passInput.value.trim() === PASS) {
         clearInterval(coldTimer);
         document.body.classList.add("unlocked");
         document.title = "Esma & Furkan";
@@ -244,7 +268,10 @@
         for (let i = 0; i < 24; i++) {
           setTimeout(() => spawnParticle("❤", "#ff7eb6"), i * 60);
         }
-        setInterval(() => spawnParticle("💗", "#ff9ec7"), 700);
+        setInterval(() => {
+          const icons = ["💗", "💖", "🌸", "✨"];
+          spawnParticle(icons[Math.floor(Math.random() * icons.length)], "#ff9ec7");
+        }, 650);
       } else {
         gateError.textContent = "Hatalı";
         gateScreen.classList.remove("shake");
@@ -286,18 +313,28 @@
       answered = true;
       const item = questions[current];
       const buttons = [...document.querySelectorAll("#optionsBox button")];
+      const feedback = document.getElementById("feedbackText");
 
-      buttons.forEach((b, i) => {
-        b.disabled = true;
-        if (i === item.a) b.classList.add("bg-emerald-500/35", "border-emerald-300");
-      });
-
-      if (idx === item.a) {
-        score++;
-        document.getElementById("feedbackText").textContent = "Doğru.";
+      if (item.specialLove) {
+        buttons.forEach((b) => (b.disabled = true));
+        btn.classList.add("bg-rose-600/45", "border-rose-300", "shake");
+        appScreen.classList.remove("shake");
+        void appScreen.offsetWidth;
+        appScreen.classList.add("shake");
+        feedback.textContent = "Furkan'ın Esma'ya olan sevgisi tarif edilemez ❤️";
       } else {
-        btn.classList.add("bg-rose-600/40", "border-rose-300");
-        document.getElementById("feedbackText").textContent = `Yanlış — doğru cevap: ${item.opts[item.a]}`;
+        buttons.forEach((b, i) => {
+          b.disabled = true;
+          if (i === item.a) b.classList.add("bg-emerald-500/35", "border-emerald-300");
+        });
+
+        if (idx === item.a) {
+          score++;
+          feedback.textContent = "Doğru! ✨";
+        } else {
+          btn.classList.add("bg-rose-600/40", "border-rose-300", "shake");
+          feedback.textContent = `Yanlış — doğru cevap: ${item.opts[item.a]}`;
+        }
       }
 
       const nextBtn = document.getElementById("nextBtn");
@@ -318,9 +355,10 @@
       document.getElementById("quizBox").classList.add("hidden");
       const resultBox = document.getElementById("resultBox");
       resultBox.classList.remove("hidden");
-      document.getElementById("scoreText").textContent = `${score} / ${questions.length}`;
-      document.getElementById("commentText").textContent =
-        score >= 8 ? "Tam isabet." : score >= 5 ? "Gayet iyi." : "Bir tur daha lazım.";
+      document.getElementById("scoreText").textContent = `Doğru sayısı: ${score} / ${questions.length - 1}`;
+      for (let i = 0; i < 32; i++) {
+        setTimeout(() => spawnParticle("💖", "#ff7eb6"), i * 45);
+      }
     }
 
     document.getElementById("restartBtn").addEventListener("click", () => {
