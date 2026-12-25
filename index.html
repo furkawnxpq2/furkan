@@ -115,7 +115,13 @@
     </div>
 
     <div id="quizBox">
-      <h2 id="questionText" class="text-lg sm:text-xl font-semibold mb-5 leading-snug"></h2>
+      <div class="flex items-start justify-between gap-3 mb-5">
+        <h2 id="questionText" class="text-lg sm:text-xl font-semibold leading-snug"></h2>
+        <span
+          id="triesBadge"
+          class="hidden shrink-0 text-xs font-semibold px-3 py-1 rounded-full bg-rose-500/25 border border-rose-300/40 text-rose-100"
+        ></span>
+      </div>
       <div id="optionsBox" class="space-y-3"></div>
       <p id="feedbackText" class="text-sm mt-4 min-h-[24px] text-pink-100 font-medium"></p>
       <div class="mt-6 flex justify-end">
@@ -131,7 +137,7 @@
     <!-- ÖLÇÜLEMEZ ARA EKRANI -->
     <div id="immeasurableBox" class="hidden text-center space-y-7 py-8 pop-in">
       <div class="text-5xl float-slow">♾️💖</div>
-      <h2 class="script-font text-5xl sm:text-7xl text-pink-200 leading-tight drop-shadow">
+      <h2 class="text-3xl sm:text-5xl font-bold tracking-tight text-pink-100 leading-tight">
         Furkan'ın Esma'ya olan sevgisi ölçülemez
       </h2>
       <button
@@ -248,11 +254,12 @@
     const particles = document.getElementById("particles");
     const immeasurableBox = document.getElementById("immeasurableBox");
     const resultBox = document.getElementById("resultBox");
+    const triesBadge = document.getElementById("triesBadge");
 
     let current = 0;
     let score = 0;
     let answered = false;
-    let loveAttempts = 0;
+    let remainingTries = 3;
 
     function spawnParticle(char, color) {
       const el = document.createElement("div");
@@ -306,13 +313,21 @@
 
     function renderQuestion() {
       answered = false;
-      loveAttempts = 0;
+      remainingTries = 3;
       document.getElementById("feedbackText").textContent = "";
       document.getElementById("nextBtn").classList.add("hidden");
       document.getElementById("progressText").textContent = `Soru ${current + 1} / ${questions.length}`;
 
       const item = questions[current];
       document.getElementById("questionText").textContent = item.q;
+
+      if (item.specialLove) {
+        triesBadge.textContent = `${remainingTries} hak`;
+        triesBadge.classList.remove("hidden");
+      } else {
+        triesBadge.classList.add("hidden");
+      }
+
       const optionsBox = document.getElementById("optionsBox");
       optionsBox.innerHTML = "";
 
@@ -332,22 +347,27 @@
       const feedback = document.getElementById("feedbackText");
 
       if (item.specialLove) {
-        loveAttempts++;
+        if (remainingTries <= 0) return;
+        remainingTries--;
+        triesBadge.textContent = `${remainingTries} hak`;
+
         btn.classList.remove("shake");
         void btn.offsetWidth;
         btn.classList.add("bg-rose-600/45", "border-rose-300", "shake");
+
         appScreen.classList.remove("shake");
         void appScreen.offsetWidth;
         appScreen.classList.add("shake");
-        feedback.textContent = `Yanlış (${loveAttempts} / 3) — Furkan'ın Esma'ya olan sevgisi tarif edilemez`;
+
+        feedback.textContent = "";
         document.getElementById("nextBtn").classList.add("hidden");
 
-        if (loveAttempts >= 3) {
+        if (remainingTries === 0) {
           buttons.forEach((b) => (b.disabled = true));
           setTimeout(() => {
             document.getElementById("quizBox").classList.add("hidden");
             immeasurableBox.classList.remove("hidden");
-          }, 450);
+          }, 420);
         }
         return;
       }
@@ -399,7 +419,7 @@
     document.getElementById("restartBtn").addEventListener("click", () => {
       current = 0;
       score = 0;
-      loveAttempts = 0;
+      remainingTries = 3;
       resultBox.classList.add("hidden");
       immeasurableBox.classList.add("hidden");
       document.getElementById("quizBox").classList.remove("hidden");
